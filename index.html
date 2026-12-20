@@ -82,6 +82,26 @@ h1 span{color:var(--acc)}
 .expl{margin-top:14px;font-size:15px;color:var(--dim);line-height:1.5}
 .expl div{margin-bottom:4px}
 .expl em{color:var(--ok);font-style:normal;font-weight:700}
+/* postup */
+.ready{text-align:center;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px 16px;margin-top:6px}
+.ready .pc{font-size:64px;font-weight:800;line-height:1}
+.ready .t{color:var(--dim);margin-top:6px;font-size:15px}
+.ready .bigbar{height:10px;background:var(--line);border-radius:10px;margin-top:14px;overflow:hidden}
+.ready .bigbar i{display:block;height:100%;border-radius:10px}
+.cal{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,1fr);gap:4px;overflow-x:auto;padding-bottom:4px}
+.cal span{width:18px;height:18px;border-radius:4px;background:var(--line);cursor:pointer}
+.cal span.l1{background:#3b3570}.cal span.l2{background:#5548b0}.cal span.l3{background:#7c6cff}.cal span.l4{background:#b3a9ff}
+.cal span.today{outline:2px solid #ffb347}
+.cal span.fut{visibility:hidden}
+.calrow{display:flex;gap:8px;align-items:flex-start}
+.calrow .dn{display:grid;grid-template-rows:repeat(7,18px);gap:4px;color:var(--dim);font-size:11px;line-height:18px}
+.legend{display:flex;gap:4px;align-items:center;color:var(--dim);font-size:12px;margin-top:8px}
+.legend span{width:12px;height:12px;border-radius:3px;display:inline-block}
+.nums3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.nums3 div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center}
+.nums3 b{display:block;font-size:24px}
+.nums3 small{color:var(--dim);font-size:12px}
+.dayinfo{margin-top:10px;color:#c9c9d6;font-size:15px;min-height:20px}
 /* tahák, statistika */
 .search{width:100%;margin-top:16px;padding:14px 16px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:16px}
 .scroll{flex:1;overflow-y:auto;margin-top:14px;padding-bottom:30px}
@@ -123,6 +143,7 @@ h1 span{color:var(--acc)}
       <button class="mbtn" id="toTahak">Tahák<small>Čeština do kapsy</small></button>
       <button class="mbtn" id="toStats">Moje chyby<small>Kde to drhne</small></button>
     </div>
+    <button class="mbtn" id="toProg">Můj postup<small id="i-prog">Kalendář a připravenost na přijímačky</small></button>
   </div>
   <button class="soundbtn" id="soundBtn"></button>
 </section>
@@ -179,6 +200,12 @@ h1 span{color:var(--acc)}
   <div class="scroll" id="sBody"></div>
 </section>
 
+<!-- MŮJ POSTUP -->
+<section class="screen" id="prog">
+  <div class="top"><b style="color:var(--text);font-size:24px">Můj postup</b><button class="x" data-home>✕</button></div>
+  <div class="scroll" id="pBody"></div>
+</section>
+
 <!-- SPODNÍ OKNO PO ODPOVĚDI -->
 <div class="sheet" id="sheet">
   <h2 id="shH"></h2>
@@ -199,8 +226,8 @@ h1 span{color:var(--acc)}
 <script src="tahak.js"></script>
 <script>
 // ===================== ULOŽENÍ =====================
-let S = {rek:{pravopis:0,rozbor:0,druhy:0}, miss:{pravopis:{},rozbor:{},druhy:{}}, stat:{}, seen:false, sound:true};
-try{ const x = JSON.parse(localStorage.getItem("svihopis")); if(x){ S = Object.assign(S,x); S.stat = S.stat||{}; if(S.sound===undefined) S.sound=true; } }catch(e){}
+let S = {rek:{pravopis:0,rozbor:0,druhy:0}, miss:{pravopis:{},rozbor:{},druhy:{}}, stat:{}, rec:{}, days:{}, seen:false, sound:true};
+try{ const x = JSON.parse(localStorage.getItem("svihopis")); if(x){ S = Object.assign(S,x); S.stat = S.stat||{}; S.rec = S.rec||{}; S.days = S.days||{}; if(S.sound===undefined) S.sound=true; } }catch(e){}
 function save(){ try{ localStorage.setItem("svihopis", JSON.stringify(S)); }catch(e){} }
 
 // ===================== POMOCNÉ =====================
@@ -217,7 +244,13 @@ function markWord(html, word, rep){
   const re = new RegExp("(^|[^\\p{L}])("+word.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+")(?![\\p{L}])","u");
   return html.replace(re, (m,a)=>a+rep);
 }
-function stat(key, ok){ const s=S.stat[key]||[0,0]; s[1]++; if(ok) s[0]++; S.stat[key]=s; }
+function dayKey(d){ d=d||new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+function stat(key, ok){
+  const s=S.stat[key]||[0,0]; s[1]++; if(ok) s[0]++; S.stat[key]=s;
+  const r=S.rec[key]||[]; r.push(ok?1:0); if(r.length>20) r.shift(); S.rec[key]=r;
+  const mode=key.split(":")[0], k=dayKey(), d=S.days[k]||{n:0,ok:0,m:{}};
+  d.n++; if(ok) d.ok++; d.m[mode]=(d.m[mode]||0)+1; S.days[k]=d;
+}
 function markResult(mode, id, ok){
   const m = S.miss[mode];
   if(!ok){ m[id]=0; }
@@ -235,6 +268,8 @@ function refreshHome(){
     const rs = k==="druhy" ? (r?"Rekord: "+r+" slov":"Rekord: zatím žádný") : (r?"Rekord: "+r+"/10":"Rekord: zatím žádný");
     $("i-"+k).textContent = rs + (c ? " · K opakování: "+c+" "+vet(c) : "");
   });
+  const rp=readiness().pc, st=dayStreak();
+  $("i-prog").textContent = "Připravenost "+rp+" %"+(st? " · "+st+" "+dny(st)+" v řadě" : "");
   $("soundBtn").textContent = S.sound ? "🔊 Zvuk: zapnutý" : "🔇 Zvuk: vypnutý";
 }
 function goHome(){ $("sheet").classList.remove("on"); refreshHome(); show("home"); }
@@ -565,6 +600,79 @@ $("tSearch").oninput=()=>{
   bindAcc();
   b.querySelectorAll(".acc").forEach(a=>a.classList.add("open"));
 };
+
+// ===================== MŮJ POSTUP =====================
+// váhy témat podle toho, jak často chodí v přijímačkách (dají se upravit)
+const READY = [
+  {name:"Shoda přísudku s podmětem", keys:["pravopis:shoda"], w:3, go:["pravopis","shoda"]},
+  {name:"i/y – vyjmenovaná slova, koncovky", keys:["pravopis:iy"], w:3, go:["pravopis","iy"]},
+  {name:"Mě/mně, bě, vě", keys:["pravopis:me"], w:2, go:["pravopis","me"]},
+  {name:"S/z", keys:["pravopis:sz"], w:2, go:["pravopis","sz"]},
+  {name:"Velká písmena", keys:["pravopis:velka"], w:2, go:["pravopis","velka"]},
+  {name:"Větný rozbor", keys:Object.keys(ROZ_TEMA).map(k=>"rozbor:"+k), w:2, go:["rozbor",null]},
+  {name:"Slovní druhy", keys:[1,2,3,4,5,6,7,8,9,10].map(n=>"druhy:"+n), w:2, go:["druhy",null]}
+];
+function topicScore(t){
+  let ok=0, n=0;
+  t.keys.forEach(k=>{ (S.rec[k]||[]).forEach(v=>{ n++; ok+=v; }); });
+  const need = 15*Math.min(t.keys.length,3);          // kolik odpovědí je potřeba, aby téma bylo "procvičené"
+  return {acc: n? ok/n : 0, cover: Math.min(1, n/need), n, score: n? (ok/n)*Math.min(1,n/need) : 0};
+}
+function readiness(){
+  let sum=0, wsum=0; const list=READY.map(t=>{ const sc=topicScore(t); sum+=sc.score*t.w; wsum+=t.w; return Object.assign({t},sc); });
+  return {pc: Math.round(sum/wsum*100), list};
+}
+function colorFor(pc){ return pc>=80?"var(--ok)":(pc>=50?"#ffb347":"var(--bad)"); }
+function dayStreak(){
+  let n=0; const d=new Date();
+  if(!S.days[dayKey(d)]) d.setDate(d.getDate()-1);   // dnešek se ještě může doplnit
+  while(S.days[dayKey(d)]){ n++; d.setDate(d.getDate()-1); }
+  return n;
+}
+function dny(n){ return n===1?"den":(n>=2&&n<=4?"dny":"dní"); }
+function odpovedi(n){ return n===1?"odpověď":(n>=2&&n<=4?"odpovědi":"odpovědí"); }
+const MODE_SHORT={pravopis:"pravopis", rozbor:"rozbor", druhy:"slovní druhy"};
+$("toProg").onclick=()=>{ renderProg(); show("prog"); };
+function renderProg(){
+  const R=readiness();
+  let html='<div class="sec">Připravenost na přijímačky</div>';
+  html+='<div class="ready"><div class="pc" style="color:'+colorFor(R.pc)+'">'+R.pc+' %</div><div class="t">Počítá se z posledních odpovědí a z toho, kolik už máš procvičeno.</div><div class="bigbar"><i style="width:'+R.pc+'%;background:'+colorFor(R.pc)+'"></i></div></div>';
+  const best=R.list.slice().sort((a,b)=>(b.t.w*(1-b.score))-(a.t.w*(1-a.score)))[0];
+  if(best && best.score<1) html+='<div class="st weak" style="margin-top:10px"><div><div style="font-weight:700">Nejvíc ti teď přidá</div><div style="color:var(--dim);font-size:13px">'+esc(best.t.name)+'</div></div><button id="pGo">Procvič</button></div>';
+  R.list.forEach(x=>{
+    const pc=Math.round(x.score*100);
+    const note = x.n ? Math.round(x.acc*100)+' % správně · procvičeno '+Math.round(x.cover*100)+' %' : 'zatím nezkoušeno';
+    html+='<div class="st"><div class="h">'+esc(x.t.name)+'<span>'+pc+' %</span></div><div style="color:var(--dim);font-size:12px;margin-top:2px">'+note+'</div><div class="b"><i style="width:'+pc+'%;background:'+colorFor(pc)+'"></i></div></div>';
+  });
+
+  // kalendář – posledních 18 týdnů, sloupec = týden (Po–Ne)
+  const today=new Date(); today.setHours(0,0,0,0);
+  const calStart=new Date(today); const dow=(today.getDay()+6)%7; calStart.setDate(today.getDate()-dow-17*7);
+  let cells="", weekN=0, weekStart=new Date(today); weekStart.setDate(today.getDate()-dow);
+  for(let i=0;i<18*7;i++){
+    const d=new Date(calStart); d.setDate(calStart.getDate()+i);
+    const k=dayKey(d), v=S.days[k], n=v?v.n:0;
+    if(d>=weekStart && d<=today) weekN+=n;
+    const lvl = n===0?"":(n<10?"l1":(n<30?"l2":(n<60?"l3":"l4")));
+    cells+='<span class="'+lvl+(d.getTime()===today.getTime()?" today":"")+(d>today?" fut":"")+'" data-d="'+k+'"></span>';
+  }
+  const daysTotal=Object.keys(S.days).length, streak=dayStreak();
+  html+='<div class="sec">Kalendář tréninku</div>';
+  html+='<div class="nums3"><div><b>'+streak+'</b><small>'+dny(streak)+' v řadě</small></div><div><b>'+weekN+'</b><small>'+odpovedi(weekN)+' tento týden</small></div><div><b>'+daysTotal+'</b><small>'+dny(daysTotal)+' celkem</small></div></div>';
+  html+='<div class="st" style="margin-top:10px"><div class="calrow"><div class="dn"><div>Po</div><div></div><div>St</div><div></div><div>Pá</div><div></div><div>Ne</div></div><div class="cal" id="cal">'+cells+'</div></div>';
+  html+='<div class="legend">méně <span style="background:var(--line)"></span><span style="background:#3b3570"></span><span style="background:#5548b0"></span><span style="background:#7c6cff"></span><span style="background:#b3a9ff"></span> více</div>';
+  html+='<div class="dayinfo" id="dayInfo">Ťukni na den a uvidíš, co ten den procvičovala.</div></div>';
+  $("pBody").innerHTML=html;
+  const cal=$("cal"); cal.scrollLeft=cal.scrollWidth;
+  if($("pGo")) $("pGo").onclick=()=>start(best.t.go[0], best.t.go[1]);
+  cal.querySelectorAll("span").forEach(c=>c.onclick=()=>{
+    const k=c.dataset.d, v=S.days[k], [y,m,dd]=k.split("-");
+    const label=Number(dd)+". "+Number(m)+". "+y;
+    if(!v){ $("dayInfo").textContent=label+": bez tréninku."; return; }
+    const modes=Object.keys(v.m).map(x=>MODE_SHORT[x]+" "+v.m[x]).join(", ");
+    $("dayInfo").textContent=label+": "+v.n+" "+odpovedi(v.n)+", "+Math.round(v.ok/v.n*100)+" % správně ("+modes+").";
+  });
+}
 
 refreshHome();
 </script>
