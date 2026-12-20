@@ -5,23 +5,38 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="theme-color" content="#0f0f14">
 <title>Švihopis</title>
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 
 <!-- DOMŮ -->
 <section class="screen on" id="home">
-  <h1 style="margin-top:24px">Švihopis<span>.</span></h1>
-  <button class="examcard" id="toInfo"><div class="d" id="hDays"></div><div class="s">Co tě u přijímaček čeká →</div></button>
+  <h1 style="margin-top:20px">Švihopis<span>.</span></h1>
+  <div class="row3 top3">
+    <button class="mbtn" id="toStats"><i>🎯</i>Moje chyby<small>Co ti nejde</small></button>
+    <button class="mbtn" id="toProg"><i>📈</i>Můj postup<small id="i-prog">Kalendář a připravenost</small></button>
+    <button class="mbtn" id="toTahak"><i>📖</i>Tahák<small>Všechna pravidla</small></button>
+  </div>
+  <div class="daily" id="dailyCard">
+    <div class="dt">Denní trénink</div>
+    <div class="ds" id="dailyState"></div>
+    <div class="dlen"><button data-daily="3">3 min</button><button data-daily="5">5 min</button><button data-daily="10">10 min</button><button data-daily="30">30 min</button></div>
+  </div>
   <button class="bigbtn" id="toExam">Cvičné přijímačky<small id="i-exam">30 úloh · 60 minut · body z 50</small></button>
   <div class="homesec">Procvičuj</div>
   <div class="grid2" id="modeGrid"></div>
-  <div class="row3">
-    <button class="mbtn" id="toTahak">Tahák<small>Čeština do kapsy</small></button>
-    <button class="mbtn" id="toStats">Moje chyby<small>Kde to drhne</small></button>
-    <button class="mbtn" id="toProg">Můj postup<small id="i-prog"></small></button>
-  </div>
-  <button class="soundbtn" id="soundBtn"></button>
+  <button class="examsmall" id="toInfo"><span id="hDays"></span> · co tě čeká →</button>
+  <button class="soundbtn" id="toRemind" style="margin-top:6px">⏰ Nastavit denní připomínku</button>
+  <button class="soundbtn" id="soundBtn" style="margin-top:0"></button>
+</section>
+
+<!-- PŘIPOMÍNKA -->
+<section class="screen" id="remind">
+  <div class="top"><b style="color:var(--text);font-size:24px">Denní připomínka</b><button class="x" data-home>✕</button></div>
+  <p class="intro" style="margin-top:14px">Vyber si, kdy chceš každý den cvičit. Do kalendáře v mobilu se přidá opakovaná událost „Švihopis“ s upozorněním.</p>
+  <input type="time" id="remTime" class="search" style="font-size:28px;text-align:center" value="18:00">
+  <button class="primary" id="remGo">Přidat do kalendáře</button>
+  <p class="intro" style="margin-top:14px;font-size:14px">Na iPhonu se otevře náhled události – ťukni na „Přidat do kalendáře“. Čas pak jde kdykoli změnit přímo v kalendáři.</p>
 </section>
 
 <!-- HRA SE ŠVIHEM -->
@@ -126,9 +141,10 @@
 <div class="celebrate" id="cele"><canvas id="confetti"></canvas><div class="ct" id="ceT"></div><div class="cs" id="ceS"></div><button id="ceOk">Paráda!</button></div>
 <div class="toast" id="toast"></div>
 
-<script src="data.js?v=3"></script>
-<script src="data2.js?v=3"></script>
-<script src="tahak.js?v=3"></script>
-<script src="app.js?v=3"></script>
+<script src="data.js?v=4"></script>
+<script src="data2.js?v=4"></script>
+<script src="tahak.js?v=4"></script>
+<script src="ramecky.js?v=4"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>

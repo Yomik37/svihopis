@@ -423,3 +423,34 @@ const PRIJIMACKY = {
     ["Náhradní termíny", "29. a 30. dubna 2027"]
   ]
 };
+
+// ---------- POROZUMĚNÍ TEXTU (vlastní texty) ----------
+// {t: nadpis, x: text, q: [[otázka, správně, špatně, špatně]]}
+const POR_TEXTY = [
+{t:"Včely na střeše", x:"Na střechách některých městských budov chovají včelaři včely. Ve městě je překvapivě hodně květů – lípy, akáty i zahrádky na balkonech – a včely tu nejsou vystavené postřikům z polí. Med z města proto často obsahuje pyl z mnoha různých rostlin. Včelaři ale upozorňují, že úl na střeše potřebuje stálou péči: v létě se musí hlídat přehřátí a v zimě vlhkost. Kdo chce začít, měl by se nejdřív přihlásit do kurzu u zkušeného včelaře.",
+ q:[["Proč se včelám ve městě podle textu daří?","Je tu hodně květů a nejsou tu postřiky z polí.","Ve městě je tepleji než na venkově.","Včelaři je ve městě přikrmují cukrem."],
+    ["Co podle textu hrozí úlu na střeše v zimě?","vlhkost","přehřátí","postřiky z polí"],
+    ["Co text doporučuje začínajícím včelařům?","přihlásit se do kurzu u zkušeného včelaře","koupit si nejdřív úl na balkon","začít v létě, kdy je nejvíc květů"]]},
+{t:"Mobil před spaním", x:"Lékaři doporučují, aby dospívající spali osm až deset hodin. Mnoho z nich ale večer dlouho kouká do mobilu. Světlo z displeje mozku napovídá, že je ještě den, a usínání se tak oddaluje. Nejde ale jen o světlo: napínavé video nebo chat mozek rozbudí, i když je obrazovka ztlumená. Pomáhá odložit mobil aspoň hodinu před spaním a dát ho mimo postel.",
+ q:[["Kolik hodin spánku podle textu doporučují lékaři dospívajícím?","osm až deset","šest až osm","deset až dvanáct"],
+    ["Které tvrzení odpovídá textu?","Usínání ruší i to, na co se díváš, nejen světlo displeje.","Stačí ztlumit obrazovku a usínání je v pořádku.","Mobil ruší spánek jen tehdy, když je hlasitý."],
+    ["Co text radí?","odložit mobil aspoň hodinu před spaním","vypnout mobil na celou noc","číst si před spaním z mobilu"]]},
+{t:"Cesta k babičce", x:"Martina se rozhodla, že o víkendu pojede na kole k babičce. Cesta měří dvaadvacet kilometrů a vede většinou po cyklostezce podél řeky. V polovině cesty ale zjistila, že má prázdnou duši. Pumpičku měla, lepení ne. Naštěstí kolem projížděl starší pán, který jí lepení půjčil. K babičce dorazila o hodinu později, než slíbila, a proto jí z cesty zavolala, aby se nebála.",
+ q:[["Proč Martina dorazila později?","Musela cestou opravit prázdnou duši.","Zabloudila mimo cyklostezku.","Čekala, až přestane pršet."],
+    ["Co Martině chybělo?","lepení","pumpička","mobil"],
+    ["Které tvrzení odpovídá textu?","Martina babičce z cesty zavolala.","Babička volala Martině, kde je.","Martina dorazila o dvě hodiny později."]]},
+{t:"Nová knihovna", x:"Od září má škola novou knihovnu. Půjčovat se dá každý den o velké přestávce a ve středu i po vyučování až do čtyř hodin. Knihy se půjčují na tři týdny. Kdo knihu nevrátí včas, nemůže si další měsíc půjčit nic nového. Do knihovny je možné dávat i tipy na nové knihy – lístečky se házejí do krabice u dveří.",
+ q:[["Kdy se dá půjčovat i po vyučování?","ve středu","každý den","v pátek"],
+    ["Co se stane, když knihu nevrátíš včas?","Další měsíc si nepůjčíš nic nového.","Zaplatíš pokutu.","Musíš knihu koupit."],
+    ["Jak můžeš navrhnout novou knihu?","lístečkem do krabice u dveří","e-mailem paní knihovnici","zápisem do sešitu u pultu"]]},
+{t:"Soutěž ve sběru", x:"Třídy 9. A a 9. B soutěžily ve sběru papíru. Třída 9. A nasbírala víc kilogramů, ale vyhrála 9. B, protože se počítal sběr na jednoho žáka a v 9. B je o osm žáků méně. Výhrou byl výlet do zoo. Třída 9. B se nakonec rozhodla, že na výlet pozve i druhou třídu.",
+ q:[["Proč vyhrála 9. B, i když nasbírala méně kilogramů?","Počítal se sběr na jednoho žáka.","Třída 9. A přinesla mokrý papír.","Třída 9. B sbírala déle."],
+    ["Která třída má víc žáků?","9. A","9. B","obě stejně"],
+    ["Jak to dopadlo s výletem?","Do zoo jely obě třídy.","Do zoo jela jen 9. B.","Výlet se zrušil."]]},
+{t:"Brigáda v pekárně", x:"Ondra si chtěl přes prázdniny vydělat na nová sluchátka. Našel brigádu v pekárně, kde se začínalo už v pět ráno. První týden mu vstávání dělalo velké potíže, druhý týden si ale zvykl. Za měsíc si vydělal tolik, že mu po koupi sluchátek ještě zbylo na lístek na koncert. Nejvíc ho prý ale překvapilo, kolik práce dá jeden obyčejný rohlík.",
+ q:[["Na co si Ondra chtěl vydělat?","na sluchátka","na koncert","na nový mobil"],
+    ["Kdy mu dělalo vstávání největší potíže?","první týden","celý měsíc","druhý týden"],
+    ["Co Ondru podle textu nejvíc překvapilo?","kolik práce dá obyčejný rohlík","že si vydělal tolik peněz","že se začíná v pět ráno"]]}
+];
+const POROZUMENI = [];
+POR_TEXTY.forEach((t,ti)=>t.q.forEach((q,qi)=>POROZUMENI.push([ti,qi])));
